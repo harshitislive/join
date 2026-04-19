@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>College Buddy — Live Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* ─── CONSTANTS ─────────────────────────────────── */
+:root {
+  /* Brand */
+  --navy:   #1e4d6b;
+  --navy2:  #2d6a8f;
+  --green:  #5aaa32;
+  --green2: #4a9228;
+  --amber:  #f5a623;
+  --amber2: #e09010;
+
+  /* Light theme (default) */
+  --bg:         #f4f7fb;
+  --bg2:        #ffffff;
+  --bg3:        #eaf1f8;
+  --surface:    #ffffff;
+  --surface2:   #f0f6ff;
+  --border:     #d0dff0;
+  --text:       #14283c;
+  --text2:      #3a5570;
+  --text3:      #6a8aaa;
+  --nav-bg:     #1e4d6b;
+  --nav-text:   #ffffff;
+  --nav-sub:    rgba(255,255,255,0.7);
+  --input-bg:   #ffffff;
+  --input-border: #c5d8ef;
+  --shadow:     0 4px 24px rgba(30,77,107,0.10);
+  --shadow2:    0 8px 40px rgba(30,77,107,0.14);
+  --card-shadow:0 2px 12px rgba(30,77,107,0.08);
+  --step-inactive: #cddcea;
+  --btn-text:   #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg:         #0d1e2c;
+  --bg2:        #122130;
+  --bg3:        #0a1820;
+  --surface:    #172d40;
+  --surface2:   #1e3a50;
+  --border:     #2a4a65;
+  --text:       #e8f2fb;
+  --text2:      #a8c8e0;
+  --text3:      #6a98b8;
+  --nav-bg:     #0d1e2c;
+  --nav-text:   #e8f2fb;
+  --nav-sub:    rgba(168,200,224,0.7);
+  --input-bg:   #172d40;
+  --input-border:#2a4a65;
+  --shadow:     0 4px 24px rgba(0,0,0,0.35);
+  --shadow2:    0 8px 40px rgba(0,0,0,0.45);
+  --card-shadow:0 2px 12px rgba(0,0,0,0.3);
+  --step-inactive: #2a4a65;
+  --btn-text:   #ffffff;
+}
+
+/* ─── RESET ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ─── NAV ────────────────────────────────────────── */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--nav-bg);
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  transition: background 0.3s;
+}
+.nav-logo img { height: 34px; display: block; }
+.nav-logo .logo-fallback {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.nav-logo .logo-fallback span { color: var(--green); }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: 24px;
+  border: none; cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px; font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-wa {
+  background: #25d366;
+  color: #fff;
+}
+.btn-wa:hover { background: #1db954; transform: scale(1.04); }
+.btn-wa i { font-size: 15px; }
+
+/* ─── SCREENS ────────────────────────────────────── */
+.screen {
+  display: none;
+  min-height: 100dvh;
+  padding-top: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.screen.active { display: flex; }
+
+/* ─── SCREEN 1 — BANNER ──────────────────────────── */
+#screen1 {
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+.banner-wrap {
+  width: 100%;
+  max-width: 900px;
+  padding: 20px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.banner-img-container {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow2);
+  background: var(--surface);
+  position: relative;
+}
+.banner-img-container img {
+  width: 100%;
+  display: block;
+  max-height: 52vh;
+  object-fit: cover;
+}
+.banner-no-image {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  gap: 14px;
+  min-height: 200px;
+}
+.banner-no-image .no-img-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.banner-no-image .no-img-icon i { font-size: 32px; color: #fff; }
+.banner-no-image h2 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 22px;
+  color: var(--navy);
+}
+[data-theme="dark"] .banner-no-image h2 { color: var(--text); }
+.banner-no-image p { font-size: 14px; color: var(--text2); }
+
+.event-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: linear-gradient(90deg, var(--navy), var(--navy2));
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 30px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(30,77,107,0.25);
+}
+.event-badge i { font-size: 11px; color: var(--amber); }
+
+.banner-cta-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+.sem-tag {
+  font-size: 13px; color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 5px 14px;
+  border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.sem-tag i { color: var(--navy2); font-size: 11px; }
+[data-theme="dark"] .sem-tag i { color: var(--green); }
+
+/* ─── BUTTONS ────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  color: var(--btn-text);
+  border: none; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px; font-weight: 800;
+  padding: 14px 36px;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(90,170,50,0.35);
+  transition: all 0.22s;
+  text-decoration: none;
+  letter-spacing: 0.2px;
+  width: 100%; max-width: 340px;
+}
+.btn-primary:hover, .btn-primary:active {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 30px rgba(90,170,50,0.45);
+}
+.btn-primary i { font-size: 16px; }
+
+.btn-meet {
+  background: linear-gradient(135deg, #1565c0, #1976d2);
+  box-shadow: 0 4px 20px rgba(21,101,192,0.35);
+}
+.btn-meet:hover { box-shadow: 0 8px 30px rgba(21,101,192,0.45); }
+.btn-meet i { font-size: 18px; }
+
+/* ─── SCREEN 2 — FORM ────────────────────────────── */
+#screen2 {
+  background: var(--bg);
+  justify-content: flex-start;
+}
+.form-wrap {
+  width: 100%; max-width: 480px;
+  padding: 24px 16px 24px;
+  display: flex; flex-direction: column; gap: 0;
+}
+.step-indicator {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; margin-bottom: 24px;
+}
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--step-inactive);
+  transition: all 0.3s;
+}
+.step-dot.active {
+  background: var(--green);
+  width: 24px; border-radius: 4px;
+}
+.step-dot.done { background: var(--navy2); }
+
+.form-card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 20px;
+}
+.form-header { display: flex; flex-direction: column; gap: 4px; }
+.form-header h2 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 22px;
+  color: var(--text);
+  line-height: 1.2;
+}
+.form-header p { font-size: 13px; color: var(--text2); }
+.form-header .highlight { color: var(--green); font-weight: 700; }
+
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 12px; font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.field-label i { color: var(--navy2); font-size: 11px; }
+[data-theme="dark"] .field-label i { color: var(--green); }
+
+.field-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px; color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+.field-input:focus {
+  border-color: var(--navy2);
+  box-shadow: 0 0 0 3px rgba(30,77,107,0.12);
+}
+[data-theme="dark"] .field-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(90,170,50,0.15);
+}
+.field-input::placeholder { color: var(--text3); }
+
+select.field-input { cursor: pointer; }
+
+.field-note { font-size: 11px; color: var(--text3); }
+
+.form-divider {
+  height: 1px; background: var(--border);
+}
+
+/* ─── SCREEN 3 — MEET ────────────────────────────── */
+#screen3 {
+  background: var(--bg);
+}
+.meet-wrap {
+  width: 100%; max-width: 480px;
+  padding: 24px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  text-align: center;
+}
+.meet-success-icon {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 24px rgba(90,170,50,0.35);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.meet-success-icon i { font-size: 36px; color: #fff; }
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.meet-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900; font-size: 26px; color: var(--text);
+  line-height: 1.2;
+}
+.meet-sub { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.meet-info-card {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: var(--card-shadow);
+}
+.meet-info-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.meet-info-row .icon-box {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.meet-info-row .icon-box i { font-size: 15px; color: var(--navy2); }
+[data-theme="dark"] .meet-info-row .icon-box i { color: var(--green); }
+.meet-info-label { font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.meet-info-value { font-size: 14px; color: var(--text); font-weight: 600; }
+.meet-info-divider { height: 1px; background: var(--border); }
+
+.meet-timer {
+  font-size: 12px; color: var(--text3);
+  display: flex; align-items: center; gap: 6px;
+}
+.meet-timer i { font-size: 11px; }
+.timer-value { font-weight: 700; color: var(--text2); font-variant-numeric: tabular-nums; }
+
+/* ─── LOADER ─────────────────────────────────────── */
+#loader {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.45);
+  align-items: center; justify-content: center;
+}
+#loader.active { display: flex; }
+.loader-box {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 32px 36px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  box-shadow: var(--shadow2);
+}
+.loader-spinner {
+  width: 44px; height: 44px;
+  border: 4px solid var(--border);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-box p { font-size: 14px; color: var(--text2); font-weight: 500; }
+
+/* ─── TOAST ──────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: #e53935; color: #fff;
+  padding: 12px 24px; border-radius: 50px;
+  font-size: 13px; font-weight: 600;
+  z-index: 300;
+  transition: transform 0.3s, opacity 0.3s;
+  opacity: 0;
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+#toast i { font-size: 14px; }
+
+/* ─── MISC ───────────────────────────────────────── */
+.fade-up {
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Privacy note */
+.privacy-note {
+  font-size: 11px; color: var(--text3);
+  display: flex; align-items: flex-start; gap: 6px;
+  line-height: 1.5;
+}
+.privacy-note i { margin-top: 2px; flex-shrink: 0; font-size: 11px; }
+
+/* Responsive tweaks */
+@media (max-height: 680px) {
+  .form-card { padding: 20px 18px; gap: 14px; }
+  .meet-success-icon { width: 64px; height: 64px; }
+  .meet-success-icon i { font-size: 28px; }
+  .meet-title { font-size: 22px; }
+}
+@media (min-width: 600px) {
+  .btn-primary { font-size: 18px; }
+  .form-header h2 { font-size: 26px; }
+  .meet-title { font-size: 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <img src="1776605576727_cbdlogo.png" alt="College Buddy"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+    <div class="logo-fallback" style="display:none">College<span>Buddy</span></div>
+  </div>
+  <div class="nav-actions">
+    <a id="wa-btn" href="https://wa.me/919999999999?text=Hi%2C%20I%20need%20help%20with%20the%20live%20class"
+       class="nav-btn btn-wa" target="_blank" rel="noopener">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>Help</span>
+    </a>
+  </div>
+</nav>
+
+<!-- SCREEN 1: BANNER -->
+<section id="screen1" class="screen active">
+  <div class="banner-wrap fade-up">
+    <div class="event-badge">
+      <i class="fa-solid fa-circle fa-beat" style="font-size:8px;color:#ff5252"></i>
+      Live Class
+    </div>
+
+    <div class="banner-img-container" id="bannerContainer">
+      <img id="bannerImg" src="" alt="Event Banner">
+      <div class="banner-no-image" id="bannerNoImg">
+        <div class="no-img-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <h2>Live Class Starting Soon</h2>
+        <p>Join your session and learn from India's best educators.</p>
+      </div>
+    </div>
+
+    <div class="banner-cta-area">
+      <div class="sem-tag" id="semLabel">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Loading...</span>
+      </div>
+      <button class="btn-primary" onclick="goToScreen(2)">
+        <i class="fa-solid fa-circle-play"></i>
+        Get Started
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: FORM -->
+<section id="screen2" class="screen">
+  <div class="form-wrap fade-up">
+    <div class="step-indicator">
+      <div class="step-dot done" id="dot1"></div>
+      <div class="step-dot active" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Join the <span class="highlight">Live Class</span></h2>
+        <p>Fill in your details to get the meeting link</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inp-name">
+          <i class="fa-solid fa-user"></i> Full Name
+        </label>
+        <input type="text" id="inp-name" class="field-input" placeholder="e.g. Rahul Sharma" autocomplete="name">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inp-phone">
+          <i class="fa-solid fa-mobile-screen"></i> WhatsApp Number
+        </label>
+        <input type="tel" id="inp-phone" class="field-input" placeholder="10-digit mobile number"
+               maxlength="10" inputmode="numeric" autocomplete="tel">
+        <span class="field-note">We will send class updates here</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inp-college">
+          <i class="fa-solid fa-building-columns"></i> College / Institute
+        </label>
+        <select id="inp-college" class="field-input">
+          <option value="" disabled selected>Select your college</option>
+        </select>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="privacy-note">
+        <i class="fa-solid fa-lock"></i>
+        Your information is secure and will only be used to send class updates.
+      </div>
+
+      <button class="btn-primary" onclick="submitForm()">
+        <i class="fa-solid fa-video"></i>
+        Go to Meet
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: MEET LINK -->
+<section id="screen3" class="screen">
+  <div class="meet-wrap fade-up">
+    <div class="meet-success-icon">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div>
+      <div class="meet-title">You're Registered!</div>
+    </div>
+    <p class="meet-sub">Your spot is confirmed. Click below to join the live class.</p>
+
+    <div class="meet-info-card">
+      <div class="meet-info-row">
+        <div class="icon-box"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <div class="meet-info-label">Name</div>
+          <div class="meet-info-value" id="conf-name">—</div>
+        </div>
+      </div>
+      <div class="meet-info-divider"></div>
+      <div class="meet-info-row">
+        <div class="icon-box"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <div class="meet-info-label">Semester</div>
+          <div class="meet-info-value" id="conf-sem">—</div>
+        </div>
+      </div>
+      <div class="meet-info-divider"></div>
+      <div class="meet-info-row">
+        <div class="icon-box"><i class="fa-solid fa-building-columns"></i></div>
+        <div>
+          <div class="meet-info-label">College</div>
+          <div class="meet-info-value" id="conf-college">—</div>
+        </div>
+      </div>
+    </div>
+
+    <a id="meet-link-btn" href="#" target="_blank" class="btn-primary btn-meet">
+      <i class="fa-brands fa-google"></i>
+      Join Google Meet
+    </a>
+
+    <div class="meet-timer">
+      <i class="fa-regular fa-clock"></i>
+      Time on page: <span class="timer-value" id="timerDisplay">00:00</span>
+    </div>
+  </div>
+</section>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-box">
+    <div class="loader-spinner"></div>
+    <p>Registering you...</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i class="fa-solid fa-circle-exclamation"></i><span id="toastMsg"></span></div>
+
+<!-- ─────────────────────────────────────────────────
+     CONSTANTS — edit these
+──────────────────────────────────────────────────── -->
+<script>
+/* ── 1. Google Apps Script Web App URL ──────────── */
+const GAS = "https://script.google.com/macros/s/AKfycbxc5oyfrJYBVxLeJhOVFLWGPijthd-VTnebfO7n0J76r6LgfZr5cpnafmlSjuAU26tq/exec";
+
+const COLLEGES = [
+  "A.B.S. College, Lalganj","B.M.D. College, Dayalpur","CN College, Sahebganj",
+ "B.M.D. College, Dayalpur",
+  "CN College, Sahebganj",
+  "Dr. R.M.L.S. College, Muzaffarpur",
+  "Indu Devi Ranjeet Kumar Prakash",
+  "J.L. College, Hajipur",
+  "J.L.N.M. College, Ghorasahan",
+  "L.N.T. College, Muzaffarpur",
+  "L.N. College, Bhagwanpur",
+  "L.N.D. College, Motihari",
+  "L.S. College, Muzaffarpur",
+  "M.S.M. Samata College, Jandah",
+  "M.S.S.G. College, Areraj",
+  "M.D.D.M. College, Muzaffarpur",
+  "M.J.K. College, Bettiah",
+  "M.P.S. Sc. College, Muzaffarpur",
+  "M.S. College, Motihari",
+  "Nitishwar College, Muzaffarpur",
+  "Ranjeet Kumar Prakash",
+  "R.D.S. College, Muzaffarpur",
+  "R.L.S.Y. College, Bettiah",
+  "R.N. College, Hajipur",
+  "R.S.S.M. College, Sitamarhi",
+  "R.S.S. Sc. College, Sitamarhi",
+  "Rameshwar Mahavidyalaya, Muzaffarpur",
+  "S.R.A.P. College, Barachakia",
+  "S.L.K. College, Sitamarhi",
+  "S.N.S. College, Motihari",
+  "S.R.K.G. College, Sitamarhi",
+  "T. P. Verma College, Narkatiyaganj",
+  "Umesh Kumar Ranjeet Vidayalya",
+  "Vaishali Institute of Business and Rural Management, Muzaffarpur","Other"
+];
+
+
+/* ── 3. Meet links per semester ─────────────────── */
+/*  MEET[semesterNumber] = "https://meet.google.com/xxx-xxxx-xxx"
+    Index 0 = fallback / unknown semester                        */
+const MEET = [
+  "https://meet.google.com/vts-xigp-jjq",  // 0 — default
+//   "https://meet.google.com/vts-xigp-jjq",  // Sem 1
+  "https://meet.google.com/vts-xigp-jjq",  // Sem 2
+
+//   "https://meet.google.com/gbq-qeoo-jpw",  // Sem 3
+  "https://meet.google.com/gbq-qeoo-jpw",  // Sem 4
+
+  "https://meet.google.com/gsm-zinu-wrs",  // Sem 5
+  "https://meet.google.com/gsm-zinu-wrs",  // Sem 6
+
+];
+
+
+/* ─────────────────────────────────────────────────
+   RUNTIME LOGIC
+──────────────────────────────────────────────────── */
+const params  = new URLSearchParams(window.location.search);
+const SEM     = parseInt(params.get("sem")) || 0;
+const REF     = params.get("ref") || "";
+const THEME   = (params.get("th") || "l").toLowerCase();
+const EVENT   = params.get("e") || "";
+const MEET_URL = MEET[SEM] || MEET[0];
+
+let pageStartTime = Date.now();
+let timerInterval;
+
+/* Theme ─────────────────────────────────────────── */
+if (THEME === "d") document.documentElement.setAttribute("data-theme", "dark");
+
+/* Populate colleges ─────────────────────────────── */
+const sel = document.getElementById("inp-college");
+COLLEGES.forEach(c => {
+  const o = document.createElement("option");
+  o.value = o.textContent = c;
+  sel.appendChild(o);
+});
+
+/* Semester label ────────────────────────────────── */
+const semLabelEl = document.getElementById("semLabel");
+semLabelEl.querySelector("span").textContent =
+  SEM > 0 ? `Semester ${SEM}` : "All Semesters";
+
+/* Banner image ──────────────────────────────────── */
+const bannerImg   = document.getElementById("bannerImg");
+const bannerNoImg = document.getElementById("bannerNoImg");
+if (EVENT) {
+  const src = `banner/e${EVENT}.png`;
+  bannerImg.src = src;
+  bannerImg.onerror = () => {
+    bannerImg.style.display = "none";
+    bannerNoImg.style.display = "flex";
+  };
+  bannerImg.onload = () => { bannerImg.style.display = "block"; };
+} else {
+  bannerImg.style.display = "none";
+  bannerNoImg.style.display = "flex";
+}
+
+/* Screen navigation ─────────────────────────────── */
+function goToScreen(n) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(`screen${n}`).classList.add("active");
+  window.scrollTo(0, 0);
+  if (n === 3) startTimer();
+}
+
+/* Timer ─────────────────────────────────────────── */
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const secs  = Math.floor((Date.now() - pageStartTime) / 1000);
+    const m = String(Math.floor(secs / 60)).padStart(2, "0");
+    const s = String(secs % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+/* Toast ─────────────────────────────────────────── */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3400);
+}
+
+/* Loader ────────────────────────────────────────── */
+function setLoader(on) {
+  document.getElementById("loader").classList.toggle("active", on);
+}
+
+/* Form submit — fire & forget ───────────────────── */
+function submitForm() {
+  const name    = document.getElementById("inp-name").value.trim();
+  const phone   = document.getElementById("inp-phone").value.trim();
+  const college = document.getElementById("inp-college").value;
+
+  if (!name)                   { showToast("Please enter your full name"); return; }
+  if (!/^\d{10}$/.test(phone)) { showToast("Enter a valid 10-digit number"); return; }
+  if (!college)                { showToast("Please select your college"); return; }
+
+  // Fire & forget — do NOT await, UI moves on immediately
+  fetch(GAS, {
+    method:  "POST",
+    mode:    "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name, phone, college,
+      semester:      SEM || "",
+      ref:           REF,
+      eventId:       EVENT,
+      meetUrl:       MEET_URL,
+      secondsOnPage: Math.floor((Date.now() - pageStartTime) / 1000),
+      timestamp:     new Date().toISOString(),
+    }),
+  }).catch(() => {}); // silently ignore network errors
+
+  // Navigate instantly — no waiting for response
+  document.getElementById("conf-name").textContent    = name;
+  document.getElementById("conf-sem").textContent     = SEM > 0 ? `Semester ${SEM}` : "All Semesters";
+  document.getElementById("conf-college").textContent = college;
+  document.getElementById("meet-link-btn").href       = MEET_URL;
+
+  goToScreen(3);
+}
+
+/* Handle back on screen 2 ──────────────────────── */
+window.addEventListener("popstate", () => {
+  if (document.getElementById("screen2").classList.contains("active"))
+    goToScreen(1);
+});
+</script>
+</body>
+</html>
